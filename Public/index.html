@@ -1,0 +1,506 @@
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <title>Pottery</title>
+
+    <!-- 
+    notes
+        offset -399 for closed kiln
+        set wdith to 276
+
+        open lid add 25px
+    -->
+    <style>
+      .modal {
+        --bs-modal-width: 922px;
+      }
+      .lid-closed {
+        object-position: -324px 0;
+      }
+
+      .lid-open {
+        object-position: -1404px 0;
+      }
+
+      /* #modal-container {
+        position: fixed;
+        display: table;
+        height: 100%;
+        width: 100%;
+        top: 0;
+        left: 0;
+        transform: scale(0);
+        z-index: 1;
+      }
+
+      #modal-container ::before {
+        transform: scaleY(0.01) scaleX(0);
+        animation: unfoldIn 1s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+
+        .modal-background {
+          .modal {
+            transform: scale(0);
+            animation: zoomIn 0.5s 0.8s cubic-bezier(0.165, 0.84, 0.44, 1)
+              forwards;
+          }
+        }
+
+        &.out {
+          transform: scale(1);
+          animation: unfoldOut 1s 0.3s cubic-bezier(0.165, 0.84, 0.44, 1)
+            forwards;
+
+          .modal-background {
+            .modal {
+              animation: zoomOut 0.5s cubic-bezier(0.165, 0.84, 0.44, 1)
+                forwards;
+            }
+          }
+        }
+      } */
+
+      .controls {
+        display: block;
+        width: 96px;
+        height: 141px;
+
+        background: url(/images/controls-Sheet.png) left center;
+        animation: controls-play steps(53) 7s infinite;
+        animation-play-state: paused;
+      }
+
+      .controls-play {
+        animation-play-state: running;
+      }
+
+      @keyframes controls-play {
+        100% {
+          background-position: -5088px;
+        }
+      }
+    </style>
+  </head>
+
+  <body style="background-color: #e7d5b3">
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
+      crossorigin="anonymous"
+    ></script>
+    <div class="containter-fluid vh-100 vw-100">
+      <div
+        class="row mx-0 justify-content-center align-items-center"
+        style="height: 100vh"
+      >
+        <div
+          class="col-12 overflow-hidden align-self-center"
+          style="width: auto; position: relative"
+        >
+          <div class="" id="pot" style="position: absolute; top: 46%">
+            <img src="/images/pot.png" alt="" />
+          </div>
+
+          <div
+            class="controls"
+            id="controls"
+            style="position: absolute; top: 65%; left: 64%"
+          ></div>
+          <!--shop = 49% icon 45%
+                cart = 65%
+                about = 81%
+                on mouse click bring up modal
+                 -->
+          <div
+          type="button"
+            id="hiddenShopButton"
+            style="
+              background-color: transparent;
+              position: absolute;
+              top: 49%;
+              left: 22%;
+              height: 18%;
+              width: 18%;
+              clip-path: polygon(0 0, 100% 25%, 100% 100%, 0 75%);
+            "
+            onmouseover="openLid(); showPotIcon(event)"
+            onmouseout="openLid()"
+            data-bs-toggle="modal"
+            data-bs-target="#exampleModalToggle"
+          ></div>
+
+          <div
+            id="hiddenCartButton"
+            style="
+              background-color: transparent;
+              position: absolute;
+              top: 65%;
+              left: 22%;
+              height: 18%;
+              width: 18%;
+              clip-path: polygon(0 0, 100% 25%, 100% 100%, 0 75%);
+            "
+            onmouseover="showPotIcon(event); animateControls(event)"
+            onmouseout="animateControls(event)"
+          ></div>
+
+          <div
+            id="hiddenAboutButton"
+            style="
+              background-color: transparent;
+              position: absolute;
+              top: 81%;
+              left: 22%;
+              height: 18%;
+              width: 18%;
+              clip-path: polygon(0 0, 100% 25%, 100% 100%, 0 75%);
+            "
+            onmouseover=" showPotIcon(event)"
+          ></div>
+
+          <img
+            id="kiln"
+            class="closed"
+            src="/images/base-kiln-closed.png"
+            alt=""
+            style="width: 100%; height: auto"
+          />
+        </div>
+      </div>
+    </div>
+  </body>
+  <!-- Modal -->
+  <div
+    class="modal"
+    id="exampleModalToggle"
+    aria-hidden="true"
+    aria-labelledby="exampleModalToggleLabel"
+    tabindex="-1"
+  >
+    <div
+      class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="exampleModalToggleLabel">
+            Product Line
+          </h1>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <div class="container">
+            <div class="row justify-content-center">
+              <div class="col-12 mx-auto">
+                <!--data-destination needs to know what child information to be sent in fetch-->
+                <div class="border border-1 bg-primary p-2 w-100">
+                  <button class="btn btn-primary p-0 w-100"
+                    type="button"
+                    
+                     data-destination="productListModal"
+                    data-location="categoryListModal"
+                    data-products="product1"
+                    data-bs-target="#exampleModalToggle2"
+                    data-bs-toggle="modal"
+                    title="product line 1"
+                    
+
+                    
+                  >
+                    <img
+                      src="/images/base-kiln-Sheet.png"
+                      alt=""
+                      style="width: 100%; height: 150px"
+                    />
+                  </button>
+                </div>                
+              </div>
+              <div class="col-12 mx-auto">
+                <!--data-destination needs to know what child information to be sent in fetch-->
+                <div class="border border-1 bg-primary p-2">
+                  <button class="btn btn-secondary p-0 w-100"
+                    type="button"
+                     
+                     data-destination="productListModal"
+                    data-location="categoryListModal"
+                    data-products="product1"
+                    data-bs-target="#exampleModalToggle2"
+                    data-bs-toggle="modal"
+                    title="product line 2"
+                    
+                  >
+                    <img
+                      src="/images/base-kiln-Sheet.png"
+                      alt=""
+                      style="width: 100%; height: 150px"
+                    />
+                  </button>
+                </div>                
+              </div>            
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            class="btn btn-primary"
+            data-bs-target="#exampleModalToggle2"
+            data-bs-toggle="modal"
+          >
+            Open second modal
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!--Modal 2-->
+  <div
+    class="modal"
+    id="exampleModalToggle2"
+    aria-hidden="true"
+    aria-labelledby="exampleModalToggleLabel2"
+    tabindex="-1"
+  >
+    <div
+      class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="exampleModalToggleLabel2">
+            Product Type
+          </h1>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <div class="container">
+            <div class="row justify-content-center">
+              <!-- <div class="col-12 bg-secondary" style="height: 400px">
+                Bowls
+                 <button type="button" class="btn btn-primary">
+                  <i class="bi-arrow-return-left" style="font-size: 1rem"
+                   data-bs-toggle="modal"
+            data-bs-target="#exampleModal"
+            ></i>
+                  Category select ie: bowls
+                </button> 
+              </div> -->
+
+              <div class="col-auto mx-auto">
+                <!--data-destination needs to know what child information to be sent in fetch-->
+                <div class="border border-1 bg-primary p-2">
+                  <button class="btn p-0"
+                    type="button"
+                    style="background-color:white; "
+                     data-destination="productListModal"
+                    data-location="categoryListModal"
+                    data-products="product1"
+                    data-bs-target="#exampleModalToggle2"
+                    data-bs-toggle="modal"
+                    title="product line 1"
+                    
+
+                    
+                  >
+                    <img
+                      src="/images/base-kiln-Sheet.png"
+                      alt=""
+                      style="width: 100%; max-width: 400px; height: auto"
+                    />
+                  </button>
+                </div>                
+              </div>
+              <div class="col-auto mx-auto">
+                <!--data-destination needs to know what child information to be sent in fetch-->
+                <div class="border border-1 bg-primary p-2">
+                  <button class="btn p-0"
+                    type="button"
+                    style="background-color:white; "
+                     data-destination="productListModal"
+                    data-location="categoryListModal"
+                    data-products="product1"
+                    data-bs-target="#exampleModalToggle2"
+                    data-bs-toggle="modal"
+                    title="product line 1"
+                    
+
+                    
+                  >
+                    <img
+                      src="/images/base-kiln-Sheet.png"
+                      alt=""
+                      style="width: 100%; max-width: 400px; height: auto"
+                    />
+                  </button>
+                </div>                
+              </div>
+              <!-- <div class="col-12 bg-primary" style="height: 400px">
+                Plates
+              </div>
+              <div class="col-12 bg-dark" style="height: 400px">
+                Mugs
+              </div>
+              <div class="col-12 bg-secondary" style="height: 400px">
+                Other
+              </div> -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-primary"
+            data-bs-target="#exampleModalToggle"
+            data-bs-toggle="modal"
+          >
+            Back to first
+          </button>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-primary"
+            data-bs-target="#exampleModalToggle3"
+            data-bs-toggle="modal"
+          >
+            Open third
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!--Modal 2-->
+  <div
+    class="modal"
+    id="exampleModalToggle3"
+    aria-hidden="true"
+    aria-labelledby="exampleModalToggleLabel3"
+    tabindex="-1"
+  >
+    <div
+      class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="exampleModalToggleLabel3">
+            Modal 3
+          </h1>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <div class="container">
+            <div class="row align-items-start h-100">
+              <div class="col-12 bg-secondary" style="height: 400px">
+                One of three columns
+                <!-- <button type="button" class="btn btn-primary">
+                  <i class="bi-arrow-return-left" style="font-size: 1rem"
+                   data-bs-toggle="modal"
+            data-bs-target="#exampleModal"
+            ></i>
+                  Category select ie: bowls
+                </button> -->
+              </div>
+              <div class="col-4 bg-primary" style="height: 400px">
+                One of three columns
+              </div>
+              <div class="col-4 bg-dark" style="height: 400px">
+                One of three columns
+              </div>
+              <div class="col-4 bg-secondary" style="height: 400px">
+                One of three columns
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-primary"
+            data-bs-target="#exampleModalToggle2"
+            data-bs-toggle="modal"
+          >
+            Back to second
+          </button>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-primary"
+            data-bs-target="#exampleModalToggle"
+            data-bs-toggle="modal"
+          >
+            Back to first
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+    
+    function animateControls(e) {
+      var controls = document.getElementById("controls");
+
+      if (controls.classList.contains("controls-play")) {
+        controls.classList.toggle("controls-play");
+      } else {
+        controls.classList.toggle("controls-play");
+      }
+    }
+    function showPotIcon(e) {
+      var pot = document.getElementById("pot");
+      pot.style["top"] = `calc(${e.target.style["top"]} - 3%)`;
+    }
+    function openLid() {
+      var kiln = document.getElementById("kiln");
+      // kiln.classList.toggle("lid-open");
+      if (kiln.classList.contains("closed")) {
+        kiln.classList.toggle("closed");
+        kiln.src = "/images/base-kiln-open.png";
+      } else {
+        kiln.classList.toggle("closed");
+        kiln.src = "/images/base-kiln-closed.png";
+      }
+    }
+    function closeLid() {
+      var kiln = document.getElementById("kiln");
+      kiln.classList.toggle("lid-open");
+    }
+
+    // $('.button').click(function(){
+    //   var buttonId = $(this).attr('id');
+    //   $('#modal-container').removeAttr('class').addClass(buttonId);
+    //   $('body').addClass('modal-active');
+    // })
+
+    // $('#modal-container').click(function(){
+    //   $(this).addClass('out');
+    //   $('body').removeClass('modal-active');
+    // });
+  </script>
+</html>
